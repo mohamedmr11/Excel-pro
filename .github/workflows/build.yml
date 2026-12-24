@@ -1,12 +1,11 @@
 name: Build JadwalPro Windows
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "README.md"
-      - ".gitignore"
   workflow_dispatch:
+
+concurrency:
+  group: build-jadwalpro
+  cancel-in-progress: true
 
 jobs:
   build-windows:
@@ -23,6 +22,11 @@ jobs:
 
       - name: Setup Rust stable
         uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
 
       - name: Install frontend dependencies
         run: npm install
