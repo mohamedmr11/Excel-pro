@@ -1,0 +1,18 @@
+[package]
+name = "jadwal-pro"
+version = "0.1.0"
+description = "JadwalPro Desktop Spreadsheet"
+authors = ["JadwalPro"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+strip = true
+opt-level = "s"
