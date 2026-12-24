@@ -4,303 +4,274 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>JadwalPro</title>
-    <style>
-      :root {
-        --accent: #107c55;
-        --accent-dark: #0a523a;
-        --accent-soft: #e6f4ee;
-        --accent-border: #86c5ac;
-        --bg: #f6f7f8;
-        --surface: #ffffff;
-        --border: #dcdfe4;
-        --header-bg: #f0f2f4;
-        --text: #1c2128;
-        --muted: #5c6570;
-      }
-
-      * {
-        box-sizing: border-box;
-      }
-
-      body {
-        margin: 0;
-        font-family: "Segoe UI", Tahoma, system-ui, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        height: 100vh;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        user-select: none;
-      }
-
-      .toolbar {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 14px;
-        background: var(--surface);
-        border-bottom: 1px solid var(--border);
-        flex-wrap: wrap;
-      }
-
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-weight: 700;
-        font-size: 15px;
-        color: var(--accent-dark);
-        padding-inline-end: 10px;
-        border-inline-end: 1px solid var(--border);
-      }
-
-      .brand-mark {
-        width: 24px;
-        height: 24px;
-        border-radius: 6px;
-        background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-        display: grid;
-        place-items: center;
-        color: #fff;
-        font-size: 12px;
-        font-weight: 700;
-      }
-
-      .btn {
-        border: 1px solid var(--border);
-        background: var(--surface);
-        color: var(--text);
-        padding: 5px 11px;
-        border-radius: 6px;
-        font-size: 12.5px;
-        cursor: pointer;
-        font-family: inherit;
-        transition: background 0.15s, border-color 0.15s;
-      }
-
-      .btn:hover {
-        background: var(--header-bg);
-        border-color: #c2c8d0;
-      }
-
-      .btn-primary {
-        background: var(--accent);
-        color: #fff;
-        border-color: var(--accent);
-      }
-
-      .btn-primary:hover {
-        background: var(--accent-dark);
-        border-color: var(--accent-dark);
-      }
-
-      .formula-bar {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 14px;
-        background: var(--surface);
-        border-bottom: 1px solid var(--border);
-        direction: ltr;
-      }
-
-      .cell-badge {
-        width: 66px;
-        text-align: center;
-        font-weight: 600;
-        font-size: 12.5px;
-        padding: 4px 6px;
-        border: 1px solid var(--border);
-        border-radius: 4px;
-        background: var(--header-bg);
-        color: var(--text);
-      }
-
-      .fx-label {
-        font-style: italic;
-        font-weight: 700;
-        color: var(--accent);
-        padding: 0 4px;
-        font-size: 13px;
-      }
-
-      #formula-input {
-        flex: 1;
-        padding: 5px 9px;
-        border: 1px solid var(--border);
-        border-radius: 4px;
-        font-size: 13px;
-        font-family: Consolas, "Segoe UI", Tahoma, monospace;
-        outline: none;
-        background: var(--surface);
-        color: var(--text);
-      }
-
-      #formula-input:focus {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 2px rgba(16, 124, 85, 0.12);
-      }
-
-      .grid-wrap {
-        flex: 1;
-        overflow: auto;
-        background: var(--surface);
-      }
-
-      table {
-        border-collapse: separate;
-        border-spacing: 0;
-        table-layout: fixed;
-      }
-
-      th,
-      td {
-        border-inline-end: 1px solid var(--border);
-        border-bottom: 1px solid var(--border);
-        height: 28px;
-        font-size: 13px;
-        padding: 0;
-        position: relative;
-      }
-
-      thead th {
-        position: sticky;
-        top: 0;
-        z-index: 2;
-        background: var(--header-bg);
-        color: var(--muted);
-        font-weight: 600;
-        text-align: center;
-        width: 108px;
-      }
-
-      thead th.corner {
-        inset-inline-start: 0;
-        z-index: 3;
-        width: 48px;
-      }
-
-      tbody th.row-head {
-        position: sticky;
-        inset-inline-start: 0;
-        z-index: 1;
-        background: var(--header-bg);
-        color: var(--muted);
-        font-weight: 600;
-        text-align: center;
-        width: 48px;
-      }
-
-      thead th.active-head,
-      tbody th.active-head {
-        background: var(--accent-soft);
-        color: var(--accent-dark);
-      }
-
-      td {
-        background: var(--surface);
-        color: var(--text);
-        cursor: cell;
-        padding: 0 6px;
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-      }
-
-      td.in-range {
-        background: rgba(16, 124, 85, 0.09);
-      }
-
-      td.active {
-        outline: 2px solid var(--accent);
-        outline-offset: -2px;
-        background: var(--surface);
-        z-index: 1;
-      }
-
-      td.error {
-        color: #b42318;
-        font-weight: 600;
-        direction: ltr;
-        text-align: left;
-      }
-
-      td.editing {
-        padding: 0;
-        overflow: visible;
-      }
-
-      td input.cell-editor {
-        width: 100%;
-        height: 100%;
-        border: none;
-        outline: 2px solid var(--accent);
-        padding: 0 6px;
-        font: inherit;
-        background: #fff;
-        color: var(--text);
-      }
-
-      .statusbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 5px 14px;
-        background: var(--header-bg);
-        border-top: 1px solid var(--border);
-        font-size: 12px;
-        color: var(--muted);
-      }
-
-      .stats {
-        display: flex;
-        gap: 14px;
-        font-variant-numeric: tabular-nums;
-      }
-
-      .stats b {
-        color: var(--text);
-      }
-
-      #file-import {
-        display: none;
-      }
-    </style>
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <header class="toolbar">
+    <header class="app-header">
       <div class="brand">
         <span class="brand-mark">J</span>
-        <span>JadwalPro</span>
+        <span class="brand-name">JadwalPro</span>
+        <input id="doc-title" class="doc-title" type="text" value="مصنف جديد" title="اسم الملف" />
       </div>
-      <button id="btn-dir" class="btn" type="button">الاتجاه: عربي (RTL)</button>
-      <button id="btn-import" class="btn" type="button">استيراد CSV</button>
-      <button id="btn-export" class="btn btn-primary" type="button">تصدير CSV</button>
-      <button id="btn-clear" class="btn" type="button">مسح الشيت</button>
-      <input id="file-import" type="file" accept=".csv,text/csv" />
+
+      <nav class="ribbon-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="home" type="button">الرئيسية</button>
+        <button class="tab-btn" data-tab="data" type="button">البيانات</button>
+        <button class="tab-btn" data-tab="insert" type="button">إدراج</button>
+        <button class="tab-btn" data-tab="file" type="button">ملف وعرض</button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="btn-undo" class="icon-btn" type="button" title="تراجع (Ctrl+Z)">↶</button>
+        <button id="btn-redo" class="icon-btn" type="button" title="إعادة (Ctrl+Y)">↷</button>
+        <button id="btn-quick-save" class="btn btn-primary btn-sm" type="button" title="حفظ Excel (.xlsx) — Ctrl+S">حفظ .xlsx</button>
+        <button id="btn-theme" class="icon-btn" type="button" title="الوضع الفاتح / الداكن">◐</button>
+      </div>
     </header>
 
+    <section class="ribbon-bar" aria-label="شريط الأدوات">
+      <div class="ribbon-panel active" data-panel="home">
+        <div class="tool-group">
+          <div class="tool-row">
+            <button id="btn-copy" class="btn btn-sm" type="button" title="نسخ (Ctrl+C)">نسخ</button>
+            <button id="btn-cut" class="btn btn-sm" type="button" title="قص (Ctrl+X)">قص</button>
+            <button id="btn-paste" class="btn btn-sm" type="button" title="لصق (Ctrl+V)">لصق</button>
+            <button id="btn-paste-special" class="btn btn-sm" type="button" title="لصق خاص">لصق خاص ▾</button>
+            <button id="btn-format-painter" class="btn btn-sm" type="button" title="نسخ التنسيق">نسخ التنسيق</button>
+          </div>
+          <span class="group-label">الحافظة</span>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-row">
+            <select id="fmt-font" class="ctrl ctrl-sm" title="نوع الخط">
+              <option value="Segoe UI">Segoe UI</option>
+              <option value="Tahoma">Tahoma</option>
+              <option value="Cairo">Cairo</option>
+              <option value="Arial">Arial</option>
+              <option value="Times New Roman">Times New Roman</option>
+              <option value="Consolas">Consolas</option>
+            </select>
+            <select id="fmt-size" class="ctrl ctrl-xs" title="حجم الخط">
+              <option value="11">11</option>
+              <option value="12">12</option>
+              <option value="13" selected>13</option>
+              <option value="14">14</option>
+              <option value="16">16</option>
+              <option value="18">18</option>
+              <option value="20">20</option>
+              <option value="24">24</option>
+            </select>
+            <button id="btn-bold" class="btn btn-icon-sm" type="button" title="عريض (Ctrl+B)"><b>B</b></button>
+            <button id="btn-italic" class="btn btn-icon-sm" type="button" title="مائل (Ctrl+I)"><i>I</i></button>
+            <button id="btn-underline" class="btn btn-icon-sm" type="button" title="تحته خط (Ctrl+U)"><u>U</u></button>
+            <label class="color-btn" title="لون النص">
+              <span>A</span>
+              <input id="fmt-color" type="color" value="#1c2128" />
+            </label>
+            <label class="color-btn color-fill" title="لون الخلفية">
+              <span>تعبئة</span>
+              <input id="fmt-bg" type="color" value="#fff3a1" />
+            </label>
+            <button id="btn-borders" class="btn btn-sm" type="button" title="حدود الخلايا">الحدود ▾</button>
+            <button id="btn-clear-fmt" class="btn btn-sm" type="button" title="مسح التنسيق">مسح تنسيق</button>
+          </div>
+          <span class="group-label">الخط والمظهر</span>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-row">
+            <button id="btn-align-right" class="btn btn-icon-sm" type="button" title="محاذاة لليمين">≡ر</button>
+            <button id="btn-align-center" class="btn btn-icon-sm" type="button" title="توسيط">≡و</button>
+            <button id="btn-align-left" class="btn btn-icon-sm" type="button" title="محاذاة لليسار">≡ل</button>
+            <button id="btn-wrap" class="btn btn-sm" type="button" title="التفاف النص">التفاف</button>
+            <button id="btn-rotate" class="btn btn-sm" type="button" title="تدوير النص">تدوير ▾</button>
+            <button id="btn-merge" class="btn btn-sm" type="button" title="دمج أو إلغاء دمج الخلايا">دمج وتوسيط</button>
+          </div>
+          <span class="group-label">المحاذاة</span>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-row">
+            <select id="fmt-num" class="ctrl ctrl-md" title="تنسيق الأرقام">
+              <option value="General">عام</option>
+              <option value="0">عدد صحيح</option>
+              <option value="0.00">رقمين عشريين</option>
+              <option value="#,##0">فاصل آلاف</option>
+              <option value="#,##0.00">آلاف + عشري</option>
+              <option value='#,##0.00" ج.م"'>عملة (ج.م)</option>
+              <option value="$#,##0.00">عملة ($)</option>
+              <option value="0%">نسبة مئوية %</option>
+              <option value="0.0%">نسبة + عشري %</option>
+              <option value="yyyy-mm-dd">تاريخ</option>
+              <option value="hh:mm">وقت</option>
+              <option value="@">نص صريح (يحفظ الصفر)</option>
+            </select>
+            <button id="btn-dec-plus" class="btn btn-icon-sm" type="button" title="زيادة المنازل العشرية">.0+</button>
+            <button id="btn-dec-minus" class="btn btn-icon-sm" type="button" title="تقليل المنازل العشرية">.0-</button>
+          </div>
+          <span class="group-label">الأرقام</span>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-row">
+            <button id="btn-row-insert" class="btn btn-sm" type="button">+ صف</button>
+            <button id="btn-row-del" class="btn btn-sm" type="button">- صف</button>
+            <button id="btn-col-insert" class="btn btn-sm" type="button">+ عمود</button>
+            <button id="btn-col-del" class="btn btn-sm" type="button">- عمود</button>
+            <button id="btn-freeze" class="btn btn-sm" type="button" title="تجميد الصفوف والأعمدة عند الخلية المحددة">تجميد ▾</button>
+            <button id="btn-autofit" class="btn btn-sm" type="button" title="ضبط عرض العمود تلقائياً">ضبط العرض</button>
+            <button id="btn-dir" class="btn btn-sm" type="button" title="اتجاه الشيت الحالي">RTL</button>
+          </div>
+          <span class="group-label">الخلايا والشيت</span>
+        </div>
+      </div>
+
+      <div class="ribbon-panel" data-panel="data">
+        <div class="tool-group">
+          <div class="tool-row">
+            <button id="btn-sort-asc" class="btn btn-sm" type="button">فرز تصاعدي ↑</button>
+            <button id="btn-sort-desc" class="btn btn-sm" type="button">فرز تنازلي ↓</button>
+            <button id="btn-filter" class="btn btn-sm" type="button">تصفية (Filter)</button>
+            <button id="btn-clear-filter" class="btn btn-sm" type="button">إلغاء التصفية</button>
+          </div>
+          <span class="group-label">فرز وتصفية</span>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-row">
+            <button id="btn-cond-fmt" class="btn btn-sm" type="button">تنسيق شرطي</button>
+            <button id="btn-validation" class="btn btn-sm" type="button">قائمة منسدلة / تحقق</button>
+            <button id="btn-dedupe" class="btn btn-sm" type="button">إزالة التكرارات</button>
+            <button id="btn-text-to-cols" class="btn btn-sm" type="button">نص إلى أعمدة</button>
+          </div>
+          <span class="group-label">أدوات البيانات</span>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-row">
+            <button id="btn-find" class="btn btn-sm" type="button" title="بحث واستبدال (Ctrl+F / Ctrl+H)">بحث واستبدال ذكي</button>
+            <button id="btn-audit" class="btn btn-sm btn-accent-soft" type="button">مدقق الأخطاء</button>
+            <button id="btn-audit-clear" class="btn btn-sm" type="button">إزالة التظليل</button>
+            <button id="btn-pivot" class="btn btn-sm btn-accent-soft" type="button">تجميع سريع (ملخص)</button>
+          </div>
+          <span class="group-label">مراجعة وتحليل</span>
+        </div>
+      </div>
+
+      <div class="ribbon-panel" data-panel="insert">
+        <div class="tool-group">
+          <div class="tool-row">
+            <button id="btn-chart-bar" class="btn btn-sm" type="button">عمودي</button>
+            <button id="btn-chart-hbar" class="btn btn-sm" type="button">شريطي</button>
+            <button id="btn-chart-line" class="btn btn-sm" type="button">خطي</button>
+            <button id="btn-chart-pie" class="btn btn-sm" type="button">دائري</button>
+          </div>
+          <span class="group-label">رسوم بيانية</span>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-row">
+            <button class="btn btn-sm quick-fn" data-fn="SUM" type="button">SUM</button>
+            <button class="btn btn-sm quick-fn" data-fn="AVERAGE" type="button">AVERAGE</button>
+            <button class="btn btn-sm quick-fn" data-fn="COUNT" type="button">COUNT</button>
+            <button class="btn btn-sm quick-fn" data-fn="MIN" type="button">MIN</button>
+            <button class="btn btn-sm quick-fn" data-fn="MAX" type="button">MAX</button>
+            <button class="btn btn-sm quick-fn" data-fn="IF" type="button">IF</button>
+            <button class="btn btn-sm quick-fn" data-fn="VLOOKUP" type="button">VLOOKUP</button>
+            <button id="btn-fn-browser" class="btn btn-sm" type="button">كل الدوال</button>
+          </div>
+          <span class="group-label">دوال سريعة</span>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-row">
+            <button id="btn-add-rows" class="btn btn-sm" type="button">+100 صف</button>
+            <button id="btn-add-cols" class="btn btn-sm" type="button">+5 أعمدة</button>
+            <button id="btn-templates" class="btn btn-sm" type="button">قوالب جاهزة</button>
+          </div>
+          <span class="group-label">الشيت والقوالب</span>
+        </div>
+      </div>
+
+      <div class="ribbon-panel" data-panel="file">
+        <div class="tool-group">
+          <div class="tool-row">
+            <button id="btn-new" class="btn btn-sm" type="button">مصنف جديد</button>
+            <button id="btn-open" class="btn btn-sm" type="button">فتح (.xlsx / .csv)</button>
+            <button id="btn-save-xlsx" class="btn btn-sm btn-primary" type="button">حفظ (.xlsx)</button>
+            <button id="btn-export-csv" class="btn btn-sm" type="button">تصدير (.csv)</button>
+            <button id="btn-print" class="btn btn-sm" type="button">طباعة / PDF</button>
+          </div>
+          <span class="group-label">الملفات والطباعة</span>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-row">
+            <button id="btn-hide-row" class="btn btn-sm" type="button">إخفاء الصف</button>
+            <button id="btn-unhide-all" class="btn btn-sm" type="button">إظهار الكل</button>
+            <button id="btn-toggle-grid" class="btn btn-sm" type="button">خطوط الشبكة</button>
+            <button id="btn-clear-sheet" class="btn btn-sm" type="button">مسح الشيت</button>
+            <button id="btn-restore-autosave" class="btn btn-sm" type="button">استعادة الحفظ التلقائي</button>
+          </div>
+          <span class="group-label">العرض والاستعادة</span>
+        </div>
+      </div>
+    </section>
+
     <div class="formula-bar">
-      <div id="cell-ref" class="cell-badge">A1</div>
-      <span class="fx-label">fx</span>
-      <input
-        id="formula-input"
-        type="text"
-        placeholder="اكتب قيمة أو معادلة مثل: =SUM(A1:A12)/12"
-        autocomplete="off"
-      />
+      <input id="cell-ref" class="cell-badge" type="text" value="A1" title="اكتب اسم الخلية للانتقال السريع" />
+      <button id="btn-fx-picker" class="fx-btn" type="button" title="إدراج دالة">fx</button>
+      <div class="formula-input-wrap">
+        <input
+          id="formula-input"
+          type="text"
+          placeholder="اكتب قيمة أو معادلة مثل: =SUM(A1:A12)/12"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <div id="formula-suggest" class="formula-suggest hidden"></div>
+      </div>
     </div>
 
     <main id="grid-wrap" class="grid-wrap">
       <table id="grid-table"></table>
+      <div id="fill-handle" class="fill-handle" title="اسحب للتعبئة التلقائية"></div>
     </main>
 
+    <section class="sheet-bar">
+      <div id="sheet-tabs" class="sheet-tabs"></div>
+      <button id="btn-add-sheet" class="sheet-add-btn" type="button" title="إضافة شيت جديد">+</button>
+    </section>
+
     <footer class="statusbar">
-      <span id="status-msg">جاهز — دبل كليك أو اكتب مباشرة للتحرير</span>
+      <div class="status-left">
+        <span id="status-msg">جاهز</span>
+        <span id="status-autosave" class="autosave-badge">حفظ تلقائي مفعّل</span>
+      </div>
       <div id="status-stats" class="stats"></div>
+      <div class="zoom-box">
+        <button id="btn-zoom-out" class="zoom-btn" type="button">−</button>
+        <span id="zoom-label">100%</span>
+        <button id="btn-zoom-in" class="zoom-btn" type="button">+</button>
+      </div>
     </footer>
+
+    <input id="file-import" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
+    <div id="dropdown-menu" class="dropdown-menu hidden"></div>
+    <div id="context-menu" class="dropdown-menu hidden"></div>
+    <div id="filter-popup" class="filter-popup hidden"></div>
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div id="modal-box" class="modal-box">
+        <div class="modal-head">
+          <h3 id="modal-title"></h3>
+          <button id="modal-close" class="icon-btn" type="button">✕</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+        <div id="modal-foot" class="modal-foot"></div>
+      </div>
+    </div>
+    <div id="toast-wrap" class="toast-wrap"></div>
 
     <script type="module" src="/src/main.js"></script>
   </body>
