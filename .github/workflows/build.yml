@@ -1,0 +1,95 @@
+name: Build JadwalPro Windows
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "README.md"
+      - ".gitignore"
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        run: npm install
+
+      - name: Generate app icon (if missing)
+        shell: powershell
+        run: |
+          $iconPath = Join-Path $env:GITHUB_WORKSPACE "app-icon.png"
+          if (-not (Test-Path $iconPath)) {
+            Add-Type -AssemblyName System.Drawing
+            $bmp = New-Object System.Drawing.Bitmap 1024, 1024
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+            $g.Clear([System.Drawing.Color]::Transparent)
+
+            $rect = New-Object System.Drawing.Rectangle 48, 48, 928, 928
+            $radius = 200
+            $d = $radius * 2
+            $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+            $path.AddArc($rect.X, $rect.Y, $d, $d, 180, 90)
+            $path.AddArc($rect.Right - $d, $rect.Y, $d, $d, 270, 90)
+            $path.AddArc($rect.Right - $d, $rect.Bottom - $d, $d, $d, 0, 90)
+            $path.AddArc($rect.X, $rect.Bottom - $d, $d, $d, 90, 90)
+            $path.CloseFigure()
+
+            $brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
+              (New-Object System.Drawing.Point 0, 0),
+              (New-Object System.Drawing.Point 1024, 1024),
+              [System.Drawing.Color]::FromArgb(255, 16, 124, 85),
+              [System.Drawing.Color]::FromArgb(255, 10, 82, 58)
+            )
+            $g.FillPath($brush, $path)
+
+            $sheetBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(245, 255, 255, 255))
+            $g.FillRectangle($sheetBrush, 240, 260, 544, 504)
+
+            $headerBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 209, 242, 226))
+            $g.FillRectangle($headerBrush, 240, 260, 544, 126)
+
+            $accentBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 245, 158, 11))
+            $g.FillRectangle($accentBrush, 433, 524, 158, 102)
+
+            $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(255, 16, 124, 85)), 24
+            $g.DrawRectangle($pen, 240, 260, 544, 504)
+            $g.DrawLine($pen, 240, 386, 784, 386)
+            $g.DrawLine($pen, 240, 512, 784, 512)
+            $g.DrawLine($pen, 240, 638, 784, 638)
+            $g.DrawLine($pen, 421, 260, 421, 764)
+            $g.DrawLine($pen, 603, 260, 603, 764)
+
+            New-Item -ItemType Directory -Force -Path "src-tauri/icons" | Out-Null
+            $bmp.Save($iconPath, [System.Drawing.Imaging.ImageFormat]::Png)
+
+            $g.Dispose(); $bmp.Dispose(); $brush.Dispose()
+            $sheetBrush.Dispose(); $headerBrush.Dispose(); $accentBrush.Dispose()
+            $pen.Dispose(); $path.Dispose()
+          }
+          npx tauri icon $iconPath
+
+      - name: Build Tauri Windows app
+        run: npm run tauri -- build
+
+      - name: Upload Windows builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: JadwalPro-Windows
+          path: |
+            src-tauri/target/release/jadwal-pro.exe
+            src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
